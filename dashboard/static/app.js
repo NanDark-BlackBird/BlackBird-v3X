@@ -231,9 +231,15 @@
         document.createTextNode(account.halted ? "متوقف" : "فعال"));
     }
     setText("stripMode", "حالت: " + (data.provenance && data.provenance.mode === "live" ? "زنده" : "Paper"));
-    setText("stripData", "داده: شبیه‌سازی (Paper)");
+    var stripMkt = data.market || {};
+    var stripLive = !!(stripMkt.feed_live && !stripMkt.feed_stale && stripMkt.source !== "synthetic-paper");
+    setText("stripData", stripLive
+      ? "داده: زنده (" + String(stripMkt.feed || "feed") + ")"
+      : "داده: شبیه‌سازی (Paper)");
     setText("stripUpdated", "آخرین به‌روزرسانی: " + time(data.generated_at));
-    setText("footProvenance", "Paper · موتور قاعده‌محور · داده شبیه‌سازی‌شده");
+    setText("footProvenance", stripLive
+      ? "Paper · موتور قاعده‌محور · داده بازار زنده از " + String(stripMkt.feed || "feed")
+      : "Paper · موتور قاعده‌محور · داده شبیه‌سازی‌شده");
 
     // user + admin actions
     if (user.email) {
@@ -436,7 +442,11 @@
     if (data.provenance) {
       cfgPairs.push(["حالت اجرا", data.provenance.mode === "live" ? "زنده" : "Paper"]);
       cfgPairs.push(["موتور", "قاعده‌محور (بدون AI در مسیر اجرا)"]);
-      cfgPairs.push(["داده بازار", "شبیه‌سازی"]);
+      var cfgMkt = data.market || {};
+      var cfgLive = !!(cfgMkt.feed_live && !cfgMkt.feed_stale && cfgMkt.source !== "synthetic-paper");
+      cfgPairs.push(["داده بازار", cfgLive
+        ? "زنده — " + String(cfgMkt.feed || "feed") + (cfgMkt.source ? " (" + String(cfgMkt.source) + ")" : "")
+        : "شبیه‌سازی"]);
     }
     renderKV($("configBody"), cfgPairs);
 
