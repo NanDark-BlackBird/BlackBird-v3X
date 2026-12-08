@@ -588,6 +588,15 @@ table.data tr:hover td { background: var(--surface-2); }
 .drawer-sub { font-size: 13px; color: var(--muted); margin-top: 4px; }
 .drawer-section { display: grid; gap: 10px; }
 .drawer-section > h4 { font-size: 12px; font-weight: 600; color: var(--muted-2); }
+
+.field-tree { display: grid; gap: 8px; }
+.field-tree-sub { padding-inline-start: 12px; border-inline-start: 1px solid var(--hairline); }
+.field-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; font-size: 13px; }
+.field-key { color: var(--muted-2); flex: 0 0 auto; }
+.field-val { color: var(--ink); text-align: end; word-break: break-word; }
+.field-group { display: grid; gap: 6px; }
+.field-group > h5 { font-size: 12px; font-weight: 600; color: var(--ink-2); }
+.field-list { margin: 0; padding-inline-start: 18px; display: grid; gap: 6px; font-size: 13px; }
 .icon-btn {
   width: 34px; height: 34px; border-radius: 50%;
   display: grid; place-items: center;

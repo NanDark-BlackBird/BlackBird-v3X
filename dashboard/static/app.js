@@ -472,7 +472,9 @@
     entries.slice(-limit).forEach(function (entry) {
       var summary = "";
       if (entry.payload) {
-        summary = typeof entry.payload === "string" ? entry.payload : JSON.stringify(entry.payload);
+        summary = typeof entry.payload === "string"
+          ? entry.payload
+          : fieldSummary(entry.payload);
         if (summary.length > 90) summary = summary.slice(0, 90) + "…";
       }
       root.appendChild(el("button", {
@@ -588,6 +590,111 @@
 
   /* ---------------- drawer ---------------- */
 
+  /* ---------------- readable details ---------------- */
+
+  var JSON_LABELS = {
+    ts: "زمان", time: "زمان", at: "زمان", date: "تاریخ", kind: "نوع", type: "نوع",
+    id: "شناسه", title: "عنوان", key: "کلید", value: "مقدار", version: "نسخه",
+    index: "شماره", hash: "هش", payload: "محتوا", status: "وضعیت", state: "وضعیت",
+    ok: "سالم", error: "خطا", errors: "خطاها", detail: "جزئیات", message: "پیام",
+    reason: "دلیل", note: "یادداشت", name: "نام", email: "ایمیل", role: "نقش",
+    side: "جهت", symbol: "نماد", price: "قیمت", qty: "مقدار", amount: "مقدار",
+    fee: "کارمزد", pnl: "سود/زیان", equity: "سرمایه", balance: "موجودی",
+    entry: "ورود", stop: "حد ضرر", stop_loss: "حد ضرر", target: "هدف", take_profit: "هدف",
+    confidence: "اطمینان", score: "امتیاز", regime: "رژیم", trend: "روند",
+    step: "گام", cycle: "چرخه", proposal: "پیشنهاد", order: "سفارش", approved: "تأیید",
+    vetoes: "وتوها", veto: "وتو", scout: "اسکاوت", mode: "حالت", source: "منبع",
+    feed: "فید", feed_live: "فید زنده", feed_stale: "فید کهنه", symbol_source: "منبع داده",
+    vwap: "VWAP", atr: "ATR", last: "آخرین", prev: "قبلی", delta: "تغییر",
+    worst: "بدترین", verdicts: "رأی‌ها", drift: "انحراف", heartbeat: "ضربان",
+    engine_ok: "موتور سالم", articles: "بندها", severity: "شدت",
+    trades_today: "معاملات امروز", daily_loss_pct: "ضرر روزانه", drawdown_pct: "دراوداون",
+    halted: "توقف", cooldown_remaining_sec: "کول‌داون (ثانیه)", headroom_daily_pct: "جاى باقى‌مانده",
+    limits: "سقف‌ها", usage: "مصرف", max_trades_per_day: "سقف معامله روزانه",
+    limit: "سقف", used: "مصرف‌شده", remaining: "باقی‌مانده", pct: "درصد"
+  };
+
+  function fldLabel(key) {
+    var k = String(key || "");
+    return JSON_LABELS[k] || JSON_LABELS[k.toLowerCase()] || k.replace(/_/g, " ");
+  }
+
+  function fldValue(v) {
+    if (v === null || v === undefined) return "—";
+    if (typeof v === "boolean") return v ? "بله" : "خیر";
+    if (typeof v === "number") return fa(v);
+    if (typeof v === "string") return v;
+    return "";
+  }
+
+  function isPlainObject(v) {
+    return v !== null && typeof v === "object" && !Array.isArray(v);
+  }
+
+  function renderFieldTree(data, depth) {
+    depth = depth || 0;
+    var wrap = el("div", { class: "field-tree" + (depth ? " field-tree-sub" : "") });
+    if (Array.isArray(data)) {
+      if (!data.length) {
+        wrap.appendChild(el("p", { class: "body", text: "—" }));
+        return wrap;
+      }
+      var list = el("ul", { class: "field-list" });
+      data.forEach(function (item) {
+        var li = el("li");
+        if (isPlainObject(item) || Array.isArray(item)) {
+          li.appendChild(renderFieldTree(item, depth + 1));
+        } else {
+          li.appendChild(el("span", { text: fldValue(item) }));
+        }
+        list.appendChild(li);
+      });
+      wrap.appendChild(list);
+      return wrap;
+    }
+    if (isPlainObject(data)) {
+      var keys = Object.keys(data);
+      if (!keys.length) {
+        wrap.appendChild(el("p", { class: "body", text: "—" }));
+        return wrap;
+      }
+      keys.forEach(function (key) {
+        var v = data[key];
+        if (isPlainObject(v) || Array.isArray(v)) {
+          wrap.appendChild(el("div", { class: "field-group" }, [
+            el("h5", { text: fldLabel(key) }),
+            renderFieldTree(v, depth + 1)
+          ]));
+        } else {
+          wrap.appendChild(el("div", { class: "field-row" }, [
+            el("span", { class: "field-key", text: fldLabel(key) }),
+            el("span", { class: "field-val", text: fldValue(v) })
+          ]));
+        }
+      });
+      return wrap;
+    }
+    wrap.appendChild(el("p", { class: "body", text: fldValue(data) }));
+    return wrap;
+  }
+
+  /* one-line summary for a payload, never JSON */
+  function fieldSummary(payload) {
+    var bits = [];
+    function push(k, v) {
+      if (bits.length >= 3) return;
+      if (isPlainObject(v) || Array.isArray(v)) return;
+      if (v === null || v === undefined || v === "") return;
+      bits.push(fldLabel(k) + ": " + fldValue(v));
+    }
+    if (isPlainObject(payload)) {
+      Object.keys(payload).forEach(function (k) { push(k, payload[k]); });
+    } else if (payload !== null && payload !== undefined) {
+      return fldValue(payload);
+    }
+    return bits.join(" · ");
+  }
+
   function openDrawer(opts) {
     var drawer = $("drawer");
     var scrim = $("scrim");
@@ -607,8 +714,8 @@
 
     if (opts.json !== undefined && opts.json !== null) {
       body.appendChild(el("div", { class: "drawer-section" }, [
-        el("h4", { text: "داده خام" }),
-        el("pre", { class: "code", text: JSON.stringify(opts.json, null, 2) })
+        el("h4", { text: "جزئیات" }),
+        renderFieldTree(opts.json, 0)
       ]));
     }
 
