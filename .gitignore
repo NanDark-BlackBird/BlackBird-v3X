@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+reference/
+var/*.jsonl
+var/*.json
+!var/bank/
+.env
+var/spool/
+var/journal/
+var/live_state.json
+var/logs/
+reports/report_*.json
+pid*.txt
