@@ -604,6 +604,8 @@ table.data tr:hover td { background: var(--surface-2); }
   flex: 0 0 auto;
 }
 .icon-btn:hover { background: var(--surface-3); }
+/* دکمه خروج در نوار فرمان فقط برای موبایل است؛ دسکتاپ دکمه را در کارت کاربر دارد */
+.logout-mobile { display: none; }
 .icon-btn svg { width: 16px; height: 16px; }
 
 pre.code {
@@ -867,6 +869,7 @@ details.acc .acc-body { padding: 0 20px 22px; display: grid; gap: 14px; font-siz
   .crumbs { display: none; }
   .search { width: 100%; margin-inline-start: 0; order: 3; }
   .search .kbd { display: none; }
+  .logout-mobile { display: inline-flex; }
   .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
   .grid-kpi { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .hero { padding: 22px; border-radius: var(--radius-lg); }

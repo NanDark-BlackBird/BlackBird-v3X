@@ -1061,6 +1061,8 @@
     });
     var logoutBtn = $("logoutBtn");
     if (logoutBtn) logoutBtn.addEventListener("click", logout);
+    var logoutMobile = $("logoutBtnMobile");
+    if (logoutMobile) logoutMobile.addEventListener("click", logout);
 
     var search = $("searchInput");
     if (search) search.addEventListener("input", applySearch);
